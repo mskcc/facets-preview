@@ -688,6 +688,30 @@ function(input, output, session) {
     })
   }
 
+  # --- sticky table searches --------------------------------------------------
+  # The CNCF / gene-level / arm-level tables are rebuilt from scratch whenever
+  # the pane reloads (purity <-> hisens, clinical <-> research, another fit),
+  # which used to wipe the search box. DT reports the box's current text as
+  # input$<id>_search, but it can't be read back directly: whenever a table
+  # renders empty mid-reload (fit 'Not selected', data not ready yet), DT's
+  # JS resets that input to NULL. So remember the last real value here --
+  # NULLs are ignored, while a user clearing the box arrives as "" and IS
+  # kept -- and seed each rebuilt table with it, so the new sample/fit comes
+  # up already filtered to whatever was being looked at (e.g. "HLA").
+  sticky_dt_tables <- c("datatable_geneLevel", "datatable_armLevel", "datatable_cncf")
+  dt_search_memory <- new.env(parent = emptyenv())
+  for (tbl in sticky_dt_tables) local({
+    table_id <- tbl
+    observeEvent(input[[paste0(table_id, "_search")]], {
+      assign(table_id, input[[paste0(table_id, "_search")]], envir = dt_search_memory)
+    }, ignoreNULL = TRUE)
+  })
+  # Plain env, not reactive, so typing in the box never re-renders the table.
+  keep_dt_search <- function(table_id) {
+    list(search = get0(table_id, envir = dt_search_memory, inherits = FALSE,
+                       ifnotfound = ""))
+  }
+
   # --- refit job submission ---------------------------------------------------
   # Write a refit command into the queue the refit_manager listener watches.
   # Reports a missing/unwritable queue dir or a failed write as a modal, and
@@ -3696,6 +3720,7 @@ function(input, output, session) {
                         columnDefs = list(
                           list(targets = "_all", className = 'dt-center')
                         ),
+                        search = keep_dt_search("datatable_cncf"),
                         pageLength = 50,
                         rownames = FALSE
                       ))
@@ -3720,6 +3745,7 @@ function(input, output, session) {
                         columnDefs = list(
                           list(targets = "_all", className = 'dt-center')
                         ),
+                        search = keep_dt_search("datatable_geneLevel"),
                         pageLength = 50,
                         rownames = FALSE
                       ))
@@ -3743,6 +3769,7 @@ function(input, output, session) {
                         columnDefs = list(
                           list(targets = "_all", className = 'dt-center')
                         ),
+                        search = keep_dt_search("datatable_armLevel"),
                         pageLength = 50,
                         rownames = FALSE
                       ))
@@ -3836,6 +3863,7 @@ function(input, output, session) {
                           columnDefs = list(
                             list(targets = "_all", className = 'dt-center')
                           ),
+                          search = keep_dt_search("datatable_cncf"),
                           pageLength = 50,
                           rownames = FALSE
                         ))
@@ -3858,6 +3886,7 @@ function(input, output, session) {
                           columnDefs = list(
                             list(targets = "_all", className = 'dt-center')
                           ),
+                          search = keep_dt_search("datatable_armLevel"),
                           pageLength = 50,
                           rownames = FALSE
                         ))
@@ -3881,6 +3910,7 @@ function(input, output, session) {
                           columnDefs = list(
                             list(targets = "_all", className = 'dt-center')
                           ),
+                          search = keep_dt_search("datatable_geneLevel"),
                           pageLength = 50,
                           rownames = FALSE
                         ))
@@ -4180,6 +4210,7 @@ function(input, output, session) {
                       columnDefs = list(
                         list(targets = "_all", className = 'dt-center')
                       ),
+                      search = keep_dt_search("datatable_cncf"),
                       pageLength = 50,
                       rownames = FALSE
                     ))
@@ -4202,6 +4233,7 @@ function(input, output, session) {
                       columnDefs = list(
                         list(targets = "_all", className = 'dt-center')
                       ),
+                      search = keep_dt_search("datatable_geneLevel"),
                       pageLength = 50,
                       rownames = FALSE
                     ))
@@ -4226,6 +4258,7 @@ function(input, output, session) {
                       columnDefs = list(
                         list(targets = "_all", className = 'dt-center')
                       ),
+                      search = keep_dt_search("datatable_armLevel"),
                       pageLength = 50,
                       rownames = FALSE
                     ))
@@ -4364,6 +4397,7 @@ function(input, output, session) {
                       columnDefs = list(
                         list(targets = "_all", className = 'dt-center')
                       ),
+                      search = keep_dt_search("datatable_cncf"),
                       pageLength = 50,
                       rownames = FALSE
                     ))
@@ -4387,6 +4421,7 @@ function(input, output, session) {
                       columnDefs = list(
                         list(targets = "_all", className = 'dt-center')
                       ),
+                      search = keep_dt_search("datatable_geneLevel"),
                       pageLength = 50,
                       rownames = FALSE
                     ))
@@ -4410,6 +4445,7 @@ function(input, output, session) {
                       columnDefs = list(
                         list(targets = "_all", className = 'dt-center')
                       ),
+                      search = keep_dt_search("datatable_armLevel"),
                       pageLength = 50,
                       rownames = FALSE
                     ))
